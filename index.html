@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Foxle: a free daily word logic game</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Outsmart a lying fox in this free daily word logic game. Test words, work out the secret spelling rule and catch the one lie. No sign-up needed.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Foxle: can you outfox the fox?">
+<meta property="og:description" content="Outsmart a lying fox in this free daily word logic game. Test words, work out the secret spelling rule and catch the one lie. No sign-up needed.">
+<meta name="theme-color" content="#6b1639">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 20 170 150'%3E%3Cpath d='M22 62L26 8l42 30zM148 62L144 8l-42 30z' transform='translate(0 18)' fill='%23f47a2c'/%3E%3Cpath d='M85 48c44 0 66 24 68 46-14 34-46 66-68 66S31 128 17 94c2-22 24-46 68-46z' fill='%23f47a2c'/%3E%3Cpath d='M17 94c22-2 46 6 68 40 22-34 46-42 68-40-14 34-46 66-68 66S31 128 17 94z' fill='white'/%3E%3Cellipse cx='85' cy='135' rx='11' ry='8' fill='%233d0f28'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--blush:#fbd9d7;--petal:#fff1ef;--wine:#6b1639;--deep:#541029;--ink:#3d0f28;--soft:#7a4a5e;--fox:#f47a2c;--butter:#ffdf85;--mint:#bfe8d4;--line:#f0c3c4}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--blush);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.say,.card b,#total{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:36px}h2{font-size:24px}h3{font-size:18px}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px;font-weight:600;background:var(--petal);transition:transform .12s,background .15s,box-shadow .12s}
+@media(hover:hover){button:hover:enabled{transform:translateY(-1px)}}
+button:active:enabled{transform:translateY(2px)}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--fox);outline-offset:2px}
+.in{max-width:1080px;margin:auto;padding-inline:16px}
+
+.top{background:var(--wine);color:#fff}
+header{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding-block:14px}
+#status{margin-right:auto}
+nav{display:flex;background:var(--deep);border-radius:14px;padding:4px}
+nav button{background:none;padding:6px 14px}
+nav button[aria-pressed=true]{background:var(--blush);color:var(--ink)}
+.tool{background:var(--deep);padding:8px 14px}
+.stage{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 28px;align-items:end;padding-top:6px}
+.stage svg{display:block;width:100%}
+.talk{padding-bottom:24px;display:grid;gap:14px}
+.bubble{background:#fff;color:var(--ink);border-radius:22px 22px 22px 5px;padding:16px 20px;min-height:104px}
+.say{font-size:28px;overflow-wrap:anywhere}
+.bubble p+p{margin-top:6px}
+form{display:flex;gap:8px}
+form input{flex:1;border:0;border-radius:14px;padding:8px 18px;min-height:54px;background:#fff;color:var(--ink);font-weight:600;font-size:19px;text-transform:uppercase}
+form input:disabled{background:#d9b9c4}
+input::placeholder{text-transform:none;font-weight:400;color:var(--soft)}
+.go{background:var(--fox);color:#2c0a1c;box-shadow:0 4px 0 #b84f10}
+.go:active:enabled{box-shadow:0 1px 0 #b84f10}
+.go:disabled{background:#d9b9c4;box-shadow:none;color:#5b3346}
+#test{border-radius:14px;padding-inline:22px}
+#note{min-height:24px;font-weight:600;color:var(--butter)}
+#match{grid-column:1/-1;display:grid;grid-template-columns:1fr auto 1fr;gap:16px;align-items:center;background:var(--deep);border-radius:14px;padding:8px 16px;font-weight:600}
+#match strong{font-family:Caprasimo,Georgia,serif;font-weight:400;font-size:24px;line-height:1}
+#match div{display:flex;gap:6px;align-items:center}
+#match div:last-child{flex-direction:row-reverse}
+#match i{width:14px;height:14px;border-radius:50%;border:2px solid #b98799}
+#match .you{background:var(--mint);border-color:var(--mint)}
+#match .fox{background:var(--fox);border-color:var(--fox)}
+#match span{margin-inline:0 6px}#match div:last-child span{margin-inline:6px 0}
+.heckle{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:8px;min-height:44px}
+#taunt,.dtaunt{font-style:italic;font-weight:600;color:#a83e07}
+.pop{animation:pop .3s}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+#quiet{flex:none;font-size:14px;padding:4px 12px}
+.dtaunt{min-height:24px;margin:-6px 0 10px}
+.clock{display:flex;gap:12px;align-items:center}
+.clock span{flex:1;height:14px;border-radius:7px;background:#b9879966;overflow:hidden}
+.clock i{display:block;height:100%;border-radius:7px;background:var(--butter);transform-origin:0 50%}
+.clock b{min-width:44px;text-align:right;font-size:18px;font-variant-numeric:tabular-nums}
+.box .clock{margin-bottom:14px}.box .clock i{background:var(--wine)}
+.panic .clock i{background:var(--fox)}
+#edge{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;box-shadow:inset 0 0 90px 24px #e5341d}
+.panic #edge{opacity:.55;animation:beat 1s infinite}
+@keyframes beat{50%{opacity:.15}}
+#fox{transition:transform .8s}.panic #fox{transform:scale(1.12)}
+
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 36px;align-items:start;padding-block:26px 40px}
+footer{background:var(--wine);color:#fff;padding-block:28px 120px}
+footer p{max-width:68ch;margin-top:8px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.sub{color:#673449;margin-bottom:12px}
+.cards{list-style:none;margin:10px 0 24px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#late{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
+.card{min-height:84px;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;width:100%;background:#fff}
+.card b{font-size:19px;text-transform:uppercase;overflow-wrap:anywhere}
+.card.long b{font-size:14px}
+.card small{font-size:14px;font-weight:600}
+.card.yes{background:var(--mint)}
+.card.none{background:none;border:2px dashed #dc9fa7;color:#7a3f55;justify-content:center;align-items:center}
+.card.lost{opacity:.55}
+.card.lie{box-shadow:0 0 0 4px var(--fox)}
+.card.new{animation:deal .35s ease-out}
+@keyframes deal{from{transform:translateY(-26px) rotate(-7deg);opacity:0}}
+#suspects,#pickrule{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rule{width:100%;display:flex;gap:12px;align-items:center;text-align:left;background:#fff;line-height:1.3;padding:9px 14px}
+.rule i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #b98799;position:relative}
+.rule.off{background:none;color:#7a4a5e;font-weight:400;text-decoration:line-through}
+.rule.off i{background:#b98799}
+.rule.off i::before,.rule.off i::after{content:"";position:absolute;left:3px;right:3px;top:7px;height:2px;background:#fff;transform:rotate(45deg)}
+.rule.off i::after{transform:rotate(-45deg)}
+.rule.on{background:var(--butter)}
+.rule.on i{border:6px solid var(--wine);background:#fff}
+
+.bar{position:fixed;inset:auto 0 0;background:#fff;box-shadow:0 -4px 18px #6b163926;padding-block:12px;z-index:2}
+.bar .in{display:flex;gap:18px;align-items:center}
+#prog{flex:1}
+#prog b{display:block}
+#pips{display:flex;gap:5px;margin-top:6px;max-width:300px}
+#pips span{height:8px;flex:1;border-radius:4px;background:var(--line)}
+#pips .full{background:var(--wine)}
+#answer{min-height:54px;font-size:18px;font-weight:800;padding-inline:26px;border-radius:14px}
+#answer.pulse{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+
+dialog{border:0;border-radius:24px;padding:0;width:min(560px,calc(100vw - 24px));max-height:min(760px,calc(100dvh - 24px));background:var(--petal);color:var(--ink);overflow:auto}
+dialog[open]{animation:rise .25s ease-out}
+@keyframes rise{from{transform:translateY(24px);opacity:0}}
+dialog::backdrop{background:#3d0f28b3}
+.box{padding:22px}
+.box .rule{background:#fff}.box .rule.on{background:var(--butter)}
+.box .cards{margin-bottom:6px}
+.box .card.on{box-shadow:0 0 0 4px var(--wine);background:var(--butter)}
+.foot{display:flex;gap:10px;position:sticky;bottom:0;background:var(--petal);padding:14px 22px 20px}
+.foot .go{flex:1}
+.foot button:not(.go){background:var(--blush)}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:14px}
+.steps li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:14px;align-items:center;background:#fff;border-radius:16px;padding:12px}
+.steps svg{width:100%;display:block}
+.fine{margin:16px 0 0;padding-left:20px;font-size:15px}.fine li{margin:5px 0}
+.result{background:var(--wine);color:#fff;padding:24px 22px;text-align:center}
+.result.won{background:var(--butter);color:var(--ink)}
+.result svg{width:130px;display:block;margin:0 auto -24px}
+#total{font-size:52px;margin-top:4px}
+.facts p{background:#fff;border-radius:14px;padding:12px 16px;margin-bottom:8px}
+.f{display:none}
+[data-mood=calm] .calm,[data-mood=yes] .yesm,[data-mood=no] .nom,[data-mood=caught] .caught,[data-mood=smug] .smug{display:block}
+.foxy{transform-origin:50% 100%}
+.nod{animation:nod .4s}
+@keyframes nod{40%{transform:translateY(8px) rotate(-3deg)}}
+.bit{position:fixed;top:-40px;width:18px;height:26px;border-radius:4px;pointer-events:none;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){
+ .stage{grid-template-columns:96px minmax(0,1fr);gap:4px 12px}.talk{display:contents}.bubble{padding:12px 14px;margin-bottom:12px}.say{font-size:21px}
+ form,#note,.talk>.clock{grid-column:1/-1}#note{margin-bottom:8px}.talk>.clock{margin:0 0 10px}
+ #match{gap:8px;padding:8px 10px;margin-bottom:8px}#match i{width:11px;height:11px}#match div{gap:4px}
+ .heckle{gap:8px}#quiet{padding:4px 8px}
+ nav{order:3;width:100%}nav button{flex:1;padding-inline:2px;font-size:15px}h1{font-size:30px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card{min-height:70px}
+ .bar .in{gap:12px}#answer{padding-inline:16px;font-size:16px}#prog{font-size:14px}
+ .tool{padding-inline:9px;font-size:15px}header{column-gap:8px}h1{margin-right:auto}#status{order:4;width:100%;margin:-4px 0 0;text-align:center}
+ .foot{flex-wrap:wrap}.foot button{flex:1}.foot:has([data-d=again]) .go{flex:1 0 100%;order:-1}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,dialog[open]{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <header class="in">
+    <h1>Foxle</h1>
+    <p id="status"></p>
+    <nav id="modes" aria-label="Choose a game"></nav>
+    <button class="tool" id="help">How to play</button>
+    <button class="tool" id="sound"></button>
+  </header>
+  <div class="in stage">
+    <div id="match" role="img"></div>
+      <svg id="fox" class="foxy" data-mood="calm" viewBox="0 0 170 190" role="img" aria-label="A fox in a waistcoat holding playing cards">
+        <path d="M24 190c0-44 22-62 61-62s61 18 61 62z" fill="#d95f17"/>
+        <path d="M38 190c0-36 15-55 47-55s47 19 47 55z" fill="#3d0f28"/>
+        <path d="M66 133l19 57 19-57z" fill="#fff"/>
+        <path d="M85 146l-17-9v18zM85 146l17-9v18z" fill="#ffdf85"/>
+        <path d="M22 62L26 8l42 30zM148 62L144 8l-42 30z" fill="#f47a2c"/>
+        <path d="M32 46l2-24 20 16zM138 46l-2-24-20 16z" fill="#3d0f28"/>
+        <path d="M85 30c44 0 66 24 68 46-14 34-46 66-68 66S31 110 17 76c2-22 24-46 68-46z" fill="#f47a2c"/>
+        <path d="M85 30c44 0 66 24 68 46-14 34-46 66-68 66z" fill="#e36a1e"/>
+        <path d="M17 76c22-2 46 6 68 40 22-34 46-42 68-40-14 34-46 66-68 66S31 110 17 76z" fill="#fff"/>
+        <ellipse cx="85" cy="117" rx="10" ry="7.5" fill="#3d0f28"/>
+        <g fill="none" stroke="#3d0f28" stroke-width="5" stroke-linecap="round">
+          <g class="f calm"><path d="M52 78v7M118 78v7M74 131q11 5 22 0"/></g>
+          <g class="f yesm"><path d="M44 83q8-10 16 0M110 83q8-10 16 0M70 128q15 13 30 0"/></g>
+          <g class="f nom"><path d="M43 74l17 5M127 74l-17 5M53 86v1M117 86v1M74 134q11-6 22 0"/></g>
+          <g class="f smug"><path d="M43 80h17M110 80h17M43 66l16 3M111 62l16-3M76 131q14 5 24-6"/></g>
+        </g>
+        <g class="f caught"><circle cx="52" cy="80" r="11" fill="#fff" stroke="#3d0f28" stroke-width="4"/><circle cx="118" cy="80" r="11" fill="#fff" stroke="#3d0f28" stroke-width="4"/><circle cx="52" cy="80" r="3.5" fill="#3d0f28"/><circle cx="118" cy="80" r="3.5" fill="#3d0f28"/><ellipse cx="85" cy="132" rx="6" ry="5" fill="#3d0f28"/></g>
+        <g stroke="#3d0f28" stroke-width="2">
+          <rect x="102" y="142" width="30" height="42" rx="4" fill="#fff" transform="rotate(-16 117 184)"/>
+          <rect x="108" y="142" width="30" height="42" rx="4" fill="#ffdf85" transform="rotate(4 123 184)"/>
+          <rect x="114" y="142" width="30" height="42" rx="4" fill="#fff" transform="rotate(24 129 184)"/>
+        </g>
+        <path d="M108 190c-2-14 8-22 20-20s18 10 16 20z" fill="#f47a2c"/>
+      </svg>
+    <div class="talk">
+      <div class="bubble"><p class="say" id="say" aria-live="polite"></p><p id="sub"></p>
+        <div class="heckle"><p id="taunt"></p><button id="quiet"></button></div></div>
+      <div class="clock" hidden><span><i></i></span><b></b></div>
+      <form id="form" autocomplete="off">
+        <input id="entry" aria-label="A word to test" placeholder="Type any word" maxlength="12" autocapitalize="off" autocorrect="off" spellcheck="false">
+        <button class="go" id="test">Test it</button>
+      </form>
+      <p id="note" role="status"></p>
+    </div>
+  </div>
+</div>
+<main class="in">
+  <section aria-label="The fox’s answers">
+    <h2>What the fox said</h2>
+    <p class="sub" style="margin:4px 0 0">One of these six answers is a lie.</p>
+    <ol class="cards" id="early"></ol>
+    <h3>Bonus words</h3>
+    <p class="sub" style="margin:4px 0 0">Always true. Each one you don’t use is worth 100 points.</p>
+    <ol class="cards" id="late" start="7"></ol>
+  </section>
+  <section aria-label="Suspects">
+    <div class="head"><h2>Suspect rules</h2><button id="hint">Hint (−100 points)</button></div>
+    <p class="sub" id="count"></p>
+    <ul id="suspects"></ul>
+  </section>
+</main>
+<footer><div class="in">
+  <h2>About Foxle</h2>
+  <p>Foxle is a free word logic game with a new puzzle every day. A sly fox picks a secret spelling rule and tells you which of your words fit it, but one of its first six answers is a lie. Work out the rule and catch the lie to win. If you like Wordle, Spelling Bee or logic puzzles, it’s for you.</p>
+  <p>Play the daily puzzle to build a streak, practise on Easy, Normal or Hard, or race the clock in a Duel.</p>
+</div></footer>
+<div class="bar"><div class="in">
+  <div id="prog"><b id="progt"></b><div id="pips" aria-hidden="true"></div></div>
+  <button class="go" id="answer"></button>
+</div></div>
+<div id="edge"></div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script src="words.js"></script>
+<script src="logic.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const DICT = new Set(WORDS), KEY = 'foxle-v1', dlg = $('dlg');
+const MODES = { daily: 'Daily', easy: 'Easy', normal: 'Normal', hard: 'Hard', duel: 'Duel' };
+const TURN = 30, GOAL = 5;              // seconds per word in Duel; rounds needed to win a match
+const levelOf = m => m === 'daily' || m === 'duel' ? 'normal' : m;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* Heckles are picked at random and never depend on the real answer, so they give nothing away. */
+const HECKLES = {
+  idle: ['Tick tock. My grandmother solves these faster.', 'Still thinking? I could nap here.', 'I can hear your brain creaking.', 'Take your time. I love watching people panic.', 'Want me to order us dinner while you think?', 'You’ve gone very quiet. Worried?', 'Should I come back tomorrow?', 'Blink twice if you’re stuck.', 'I’ve started knitting. It’s a scarf. It’s for your ego.', 'A goose once solved this. Just saying.', 'Is this your thinking face, or are you in pain?', 'I just grew a whole new whisker waiting for you.', 'Don’t mind me. I’m only judging you.', 'Did you know foxes can smell confusion?'],
+  test: ['Would I lie to you?', 'Honest. Fox’s honour.', 'Do you believe me? You look unsure.', 'Look me in the eye. Is that the face of a liar?', 'Hmm, THAT’S the word you went with?', 'Write that down. Or don’t.', 'My tail only twitches when it’s windy.', 'I swear on my favourite chicken.', 'Was that a lie? I’ve honestly lost track.', 'Why are you squinting at me like that?', 'My lawyer says I shouldn’t comment on that one.', 'You typed that with such confidence. Adorable.', 'I said what I said.', 'That answer was free. The doubt is extra.', 'Nothing suspicious here. Keep walking.'],
+  cross: ['Ooh, you’re crossing off THAT one?', 'Bold. Very bold.', 'You might want that back later.', 'Are you sure about that? No? Good.', 'Interesting. Wrong, maybe, but interesting.', 'Goodbye, little rule. We hardly knew you.', 'That one had a family, you know.', 'I’ll just pretend I didn’t see that.', 'My left ear says that’s a mistake. My right ear isn’t talking to me.'],
+  back: ['Changed your mind? I do love doubt.', 'Second thoughts already?', 'Oh good, it’s back. I missed it.', 'Make up your mind, I’m getting dizzy.'],
+  answer: ['You look nervous. Are you sure?', 'Oh, this should be good.', 'Already? How brave.', 'Your hands are shaking. I can tell.', 'Wait, let me get my popcorn.', 'Deep breath. Not that it’ll help.', 'I’ve already practised my victory dance.'],
+  rule: ['That one? Really?', 'Hmm. If you say so.', 'Your final answer? You can still run.', 'I’d think about that again. Or would I?', 'Ha! I mean… no comment.', 'Is that a guess wearing a fancy hat?', 'Don’t look at my face. Look at the rules.'],
+  lie: ['Interesting choice…', 'You think I lied about THAT?', 'How dare you. Or, well done. Who knows?', 'I’m hurt. Possibly.', 'Accusing a fox in a bow tie? Shameful.', 'Was it that one? Even I’m curious now.', 'My mother always said I had an honest face.'],
+  low: ['Hurry, hurry, hurry!', 'I’m going to take one…', 'Quick! Any word! Go!', 'That word looks delicious. Mine soon.', 'Is it hot in here, or is that the clock?', 'Don’t panic. Actually, do.'],
+};
+const stamp = t => [t.getFullYear(), t.getMonth() + 1, t.getDate()].map(n => String(n).padStart(2, '0')).join('-');
+const today = () => stamp(new Date());
+const dayBefore = k => { const [y, m, d] = k.split('-').map(Number); return stamp(new Date(y, m - 1, d - 1)); };
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+let db = { mode: 'daily', games: {}, streak: 0, lastWin: '', best: {}, match: { you: 0, fox: 0 } }, g, p, step = 1, dealt = -1;
+let idle = 0, idleAt = 20, beat = 0, warned = false;
+
+/* Sounds, all made in code. [frequency, start, length, wave, volume] */
+let ac;
+const TUNES = {
+  tap: [[520, 0, .05, 'triangle', .12]],
+  key: [[880, 0, .025, 'triangle', .04]],
+  yes: [[523, 0, .1, 'triangle', .2], [784, .09, .2, 'triangle', .2]],
+  no: [[294, 0, .12, 'triangle', .22], [220, .11, .22, 'triangle', .22]],
+  cross: [[420, 0, .05, 'square', .04], [260, .05, .07, 'square', .04]],
+  back: [[260, 0, .05, 'square', .04], [420, .05, .07, 'square', .04]],
+  oops: [[180, 0, .09, 'square', .05], [180, .13, .09, 'square', .05]],
+  ready: [[523, 0, .1, 'triangle', .18], [659, .1, .1, 'triangle', .18], [784, .2, .1, 'triangle', .18], [1047, .3, .3, 'triangle', .18]],
+  win: [[523, 0, .12, 'triangle', .22], [659, .12, .12, 'triangle', .22], [784, .24, .12, 'triangle', .22], [1047, .36, .5, 'triangle', .22], [1319, .36, .5, 'sine', .12], [1568, .5, .6, 'sine', .1]],
+  beat: [[120, 0, .12, 'sine', .45], [95, .16, .14, 'sine', .4]],
+  steal: [[700, 0, .08, 'square', .06], [500, .08, .08, 'square', .06], [330, .16, .22, 'square', .06]],
+  lose: [[392, 0, .2, 'triangle', .2], [370, .2, .2, 'triangle', .2], [349, .4, .2, 'triangle', .2], [262, .6, .6, 'triangle', .2]],
+};
+function play(name) {
+  if (db.mute) return;
+  try {
+    ac ||= new (window.AudioContext || window.webkitAudioContext)();
+    ac.resume();
+    for (const [f, at, len, type, vol] of TUNES[name]) {
+      const o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + at + .01;
+      o.type = type; o.frequency.value = f;
+      v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + .008); v.gain.exponentialRampToValueAtTime(.0005, t + len);
+      o.connect(v).connect(ac.destination); o.start(t); o.stop(t + len + .02);
+    }
+  } catch {}
+}
+
+const matchOver = () => db.match.you >= GOAL || db.match.fox >= GOAL;
+const resetMatch = () => { if (matchOver()) db.match = { you: 0, fox: 0 }; };
+const fresh = mode => ({ mode, stolen: 0, t: TURN, seed: mode === 'daily' ? today() : String(Math.random()), words: [], crossed: [], rule: null, lie: null, wrongs: 0, hints: 0, over: false, won: false });
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} };
+const note = t => $('note').textContent = t;
+
+function open(mode, anew) {
+  const old = db.games[mode];
+  if (anew || !old || (mode === 'daily' && old.seed !== today())) { if (mode === 'duel') resetMatch(); db.games[mode] = fresh(mode); }
+  db.mode = mode; g = db.games[mode]; dealt = -1;
+  p = makePuzzle(g.seed, levelOf(mode));
+  $('entry').value = ''; note(''); idle = 0; warned = false; heckle();
+  if (g.over) finishTalk();
+  else if (g.words.length) talk(g.words.at(-1));
+  else fox('smug', 'Think you can outfox me?', mode === 'duel'
+    ? 'Don’t get fooled by the fox. One of my first six answers will be a lie, and you get 30 seconds a word. The clock starts after your first one.'
+    : 'Don’t get fooled by the fox. I’ll say if your word fits my secret rule, but one of my first six answers will be a lie.');
+  save(); draw();
+}
+function fox(mood, say, sub) {
+  const f = $('fox'); f.dataset.mood = mood; $('say').textContent = say; $('sub').textContent = sub;
+  f.classList.remove('nod'); void f.getBoundingClientRect(); f.classList.add('nod');
+}
+/* Shows a random heckle, or clears the line when called with nothing. */
+let said = '';
+function heckle(kind, chance = 1) {
+  if (Math.random() > chance) return;
+  const t = kind && !db.quiet ? pick(HECKLES[kind].filter(x => x !== said)) : '';
+  if (t) said = t;
+  for (const e of document.querySelectorAll('#taunt,.dtaunt')) {
+    e.textContent = t ? `“${t}”` : ''; e.classList.remove('pop'); void e.offsetWidth; if (t) e.classList.add('pop');
+  }
+  idle = 0; idleAt = 16 + Math.random() * 12;
+}
+
+/* The Duel clock: runs from the first word until you answer or have no words left. */
+const ticking = () => g.mode === 'duel' && !g.over && g.words.length > 0 && left(g) > 0;
+function drawClock() {
+  const on = ticking(), t = Math.max(0, g.t);
+  for (const c of document.querySelectorAll('.clock')) {
+    c.hidden = !on;
+    c.querySelector('i').style.transform = `scaleX(${t / TURN})`;
+    c.querySelector('b').textContent = Math.ceil(t) + 's';
+  }
+  document.body.classList.toggle('panic', on && t <= 10);
+}
+function steal() {
+  g.stolen++; g.t = TURN; warned = false; note(''); heckle();
+  if (g.words.length + left(g) < LIE_WINDOW) { finish(false, 'I stole too many of your words for you to reach six.'); save(); draw(); return; }
+  play('steal');
+  fox('smug', 'Too slow! Yoink.', left(g) < 1 ? 'I took your last spare word. No more clock, so give me your answer.' : 'I stole one of your words. The clock is running again.');
+  save(); draw();
+  if (dlg.open && dlg.dataset.kind === 'answer') { const top = dlg.scrollTop; showAnswer(); dlg.scrollTop = top; }
+}
+let lastTick = performance.now();
+function tick() {
+  const now = performance.now(), dt = (now - lastTick) / 1000; lastTick = now;
+  if (!g || g.over || document.hidden || dt > 2 || (dlg.open && dlg.dataset.kind === 'help')) return;
+  idle += dt;
+  if (idle > idleAt && g.words.length) heckle('idle');
+  if (!ticking()) return;
+  g.t -= dt; beat -= dt;
+  if (g.t <= 10) {
+    if (!warned) { warned = true; heckle('low'); }
+    if (beat <= 0) { play('beat'); beat = g.t <= 5 ? .5 : 1; }
+  }
+  if (g.t <= 0) steal();
+  drawClock();
+}
+
+function talk(x) {
+  const n = g.words.length;
+  fox(x.fits ? 'yes' : 'no', x.w.toUpperCase() + (x.fits ? ' fits.' : ' doesn’t fit.'),
+    left(g) < 1 ? 'You’re out of words. Press “Give my answer” when you’re ready.'
+    : n < LIE_WINDOW ? `${plural(LIE_WINDOW - n, 'more word')} until you can answer.`
+    : n === LIE_WINDOW ? 'That’s six, so my lie is in there. Give your answer now, or keep testing.' : 'And that one’s the truth.');
+}
+function finishTalk() {
+  if (g.won) fox('caught', 'You caught me!', 'I thought I had you with that one.');
+  else fox('smug', 'Fooled you.', 'I did warn you: don’t get fooled by the fox!');
+}
+
+const face = (x, extra = '') => `<b>${x.w}</b><small>${x.fits ? '✓ Fits' : '✕ Doesn’t fit'}${extra}</small>`;
+const kind = x => `card ${x.fits ? 'yes' : ''} ${x.w.length > 8 ? 'long' : ''}`;
+
+function draw() {
+  $('modes').innerHTML = Object.entries(MODES).map(([k, t]) => `<button data-m="${k}" aria-pressed="${k === g.mode}">${t}</button>`).join('');
+  $('sound').textContent = db.mute ? 'Sound off' : 'Sound on';
+  $('sound').setAttribute('aria-pressed', !db.mute);
+  const alive = db.lastWin === today() || db.lastWin === dayBefore(today());
+  $('status').textContent = g.mode === 'daily' ? `Streak: ${plural(alive ? db.streak : 0, 'day')}` : `Best: ${db.best[g.mode] || 'none yet'}`;
+  $('quiet').textContent = db.quiet ? 'Let the fox talk' : 'Shush'; $('quiet').hidden = g.over;
+  const { you, fox: him } = db.match, dots = (n, c) => Array.from({ length: GOAL }, (_, i) => `<i class="${i < n ? c : ''}"></i>`).join('');
+  $('match').hidden = g.mode !== 'duel';
+  $('match').innerHTML = `<div><span>You</span>${dots(you, 'you')}</div><strong>${you} : ${him}</strong><div><span>Fox</span>${dots(him, 'fox')}</div>`;
+  $('match').setAttribute('aria-label', `Match score: you ${you}, fox ${him}. First to ${GOAL} wins.`);
+  drawClock();
+  const n = g.words.length, l = left(g), need = LIE_WINDOW - n;
+  $('entry').disabled = $('test').disabled = g.over || l < 1;
+
+  const slots = Array.from({ length: MAX_WORDS }, (_, i) => {
+    const x = g.words[i];
+    if (x) { const lied = g.over && i === p.lieAt; return `<li class="${kind(x)} ${lied ? 'lie' : ''} ${i === dealt ? 'new' : ''}">${face(x, lied ? ' (the lie)' : '')}</li>`; }
+    const lost = i >= MAX_WORDS - g.wrongs * WRONG_COST - (g.stolen || 0);
+    return `<li class="card none ${lost ? 'lost' : ''}"><small>${lost ? 'Lost' : 'Word ' + (i + 1)}</small></li>`;
+  });
+  $('early').innerHTML = slots.slice(0, LIE_WINDOW).join('');
+  $('late').innerHTML = slots.slice(LIE_WINDOW).join('');
+  dealt = -1;
+
+  $('suspects').innerHTML = p.suspects.map((s, i) => {
+    const off = g.crossed.includes(i), truth = g.over && i === p.truth;
+    return `<li><button class="rule ${truth ? 'on' : off ? 'off' : ''}" data-x="${i}" aria-pressed="${off}" ${g.over ? 'disabled' : ''}><i></i><span>${s.t}</span></button></li>`;
+  }).join('');
+  $('count').textContent = g.over ? 'The highlighted rule was the secret one.' : `One of these is the secret rule. Tap any you’ve ruled out to cross them off. ${p.suspects.length - g.crossed.length} of ${p.suspects.length} left.`;
+  $('hint').hidden = g.over; $('hint').disabled = !n;
+
+  const a = $('answer');
+  a.disabled = !g.over && need > 0;
+  a.textContent = g.over ? 'See result' : 'Give my answer';
+  a.classList.toggle('pulse', !g.over && l < 1);
+  $('progt').textContent = g.over ? (g.won ? `Solved with ${score(g)} points` : 'The fox won this one')
+    : need > 0 ? `Test ${plural(need, 'more word')} to unlock your answer`
+    : l < 1 ? 'No words left. Time to answer!' : `Ready to answer, or test up to ${plural(l, 'more word')}`;
+  $('pips').hidden = g.over;
+  $('pips').innerHTML = Array.from({ length: LIE_WINDOW }, (_, i) => `<span class="${i < n ? 'full' : ''}"></span>`).join('');
+}
+
+/* Dialogs */
+const CLOCK = '<div class="clock" hidden><span><i></i></span><b></b></div>';
+function show(kind, html) { dlg.dataset.kind = kind; dlg.innerHTML = html; drawClock(); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
+
+function showAnswer() {
+  if (step === 1) {
+    const order = p.suspects.map((_, i) => i).sort((a, b) => g.crossed.includes(a) - g.crossed.includes(b));
+    show('answer', `<div class="box">${CLOCK}<h2 id="dt">What’s the secret rule?</h2><p class="sub">Step 1 of 2. Pick the rule you believe.</p><p class="dtaunt"></p>
+      <ul id="pickrule">${order.map(i => `<li><button class="rule ${g.rule === i ? 'on' : g.crossed.includes(i) ? 'off' : ''}" data-r="${i}" aria-pressed="${g.rule === i}"><i></i><span>${p.suspects[i].t}</span></button></li>`).join('')}</ul></div>
+      <div class="foot"><button data-d="close">Keep testing</button><button class="go" data-d="next" ${g.rule === null ? 'disabled' : ''}>Next: spot the lie</button></div>`);
+  } else {
+    show('answer', `<div class="box">${CLOCK}<h2 id="dt">Which answer was the lie?</h2><p class="sub">Step 2 of 2. Your rule: <b>${p.suspects[g.rule].t}</b>. Which answer doesn’t match it?</p><p class="dtaunt"></p>
+      <div class="cards">${g.words.slice(0, LIE_WINDOW).map((x, i) => `<button class="${kind(x)} ${g.lie === i ? 'on' : ''}" data-l="${i}" aria-pressed="${g.lie === i}">${face(x)}</button>`).join('')}</div>
+      <p style="margin-top:14px">${left(g) < WRONG_COST ? 'This is your last chance. A wrong answer ends the game.' : 'If you’re wrong, you lose two words but can try again.'}</p></div>
+      <div class="foot"><button data-d="prev">Back</button><button class="go" data-d="lock" ${g.lie === null ? 'disabled' : ''}>Call the bluff!</button></div>`);
+  }
+}
+function showResult() {
+  const x = g.words[p.lieAt], real = x && p.suspects[p.truth].f(x.w), { you, fox: him } = db.match, pic = $('fox').cloneNode(true);
+  pic.id = 'fox2'; pic.setAttribute('aria-hidden', 'true');
+  show('result', `<div class="result ${g.won ? 'won' : ''}">${pic.outerHTML}</div><div class="box facts"><h2 id="dt">${g.won ? 'You called the bluff!' : 'The fox fooled you'}</h2>
+    ${g.won ? `<div id="total">${score(g)} points</div>` : ''}<div style="height:14px"></div>${g.mode !== 'duel' ? '' : `<p>${matchOver() ? `<b>${you > him ? 'You won the match' : 'The fox won the match'}, ${Math.max(you, him)} to ${Math.min(you, him)}!</b> The next duel starts a new match.` : `Match score: <b>you ${you}, fox ${him}</b>. First to ${GOAL} wins.`}</p>`}
+    <p>The rule: <b>${p.suspects[p.truth].t}</b></p>
+    <p>${x ? `The lie: the fox said <b>${x.w.toUpperCase()}</b> ${x.fits ? 'fits' : 'doesn’t fit'}, but it ${real ? 'does' : 'doesn’t'}.` : 'The clock beat you before the fox even told its lie.'}</p>
+    ${g.mode === 'daily' ? '<div>A new daily puzzle arrives at midnight.</div>' : ''}<div id="copied" role="status"></div></div>
+    <div class="foot"><button data-d="close">See the board</button><button data-d="share">Copy result</button><button class="go" data-d="again">${g.mode === 'daily' ? 'Play more' : 'Play again'}</button></div>`);
+}
+const mini = (a, b, c) => `<svg viewBox="0 0 74 56" aria-hidden="true">${[a, b, c].map((f, i) => `<rect x="${4 + i * 23}" y="${i === 1 ? 6 : 11}" width="20" height="34" rx="4" fill="${f}" stroke="#3d0f28" stroke-width="2"/>`).join('')}</svg>`;
+function showHelp() {
+  show('help', `<div class="box"><h2 id="dt">How to play</h2><p style="margin-top:6px">The fox is hiding a spelling rule. Work out the rule and catch the fox’s one lie.</p>
+    <ol class="steps">
+      <li>${mini('#bfe8d4', '#fff', '#bfe8d4')}<p><b>Test words.</b> Type any word, and the fox says whether it fits the rule. Exactly one of the first six answers is a lie.</p></li>
+      <li>${mini('#e3c3cd', '#ffdf85', '#e3c3cd')}<p><b>Cross off suspects.</b> Tap rules that don’t match what the fox said. A rule that disagrees with just one of the first six could still be right.</p></li>
+      <li>${mini('#fff', '#f47a2c', '#fff')}<p><b>Give your answer.</b> After six words, the orange button at the bottom unlocks. Pick the rule, then pick the lie. Get both right and you win.</p></li>
+    </ol>
+    <ul class="fine"><li>The fox heckles you to put you off. Only “fits” and “doesn’t fit” count, so ignore the rest, or press Shush.</li><li>Duel is a match against the fox, and the first to win 5 puzzles takes it. You get 30 seconds a word. Run out and the fox steals one of your words.</li><li>You have 10 words. A wrong answer costs two, and the game ends if you don’t have two left.</li><li>Winning scores 500, plus 100 for each unused word.</li><li>J, Q, X and Z earn 10 extra points each, and K, V and W earn 5, up to 25 a word.</li><li>Vowels are A, E, I, O and U. Y counts as a consonant.</li></ul></div>
+    <div class="foot"><button class="go" data-d="close">Let’s play</button></div>`);
+}
+
+function finish(won, why) {
+  g.over = true; g.won = won; heckle();
+  if (g.mode === 'duel') { resetMatch(); db.match[won ? 'you' : 'fox']++; }
+  if (won) {
+    if (g.mode === 'daily' && db.lastWin !== g.seed) { db.streak = db.lastWin === dayBefore(g.seed) ? db.streak + 1 : 1; db.lastWin = g.seed; }
+    db.best[g.mode] = Math.max(db.best[g.mode] || 0, score(g));
+  }
+  finishTalk(); if (why) $('sub').textContent = why;
+  play(won ? 'win' : 'lose'); drawClock(); showResult();
+  if (won && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
+    const c = ['#f47a2c', '#ffdf85', '#bfe8d4', '#fff', '#fbd9d7'];
+    for (let i = 0; i < 36; i++) {
+      const b = document.createElement('span'); b.className = 'bit';
+      b.style.cssText = `left:${Math.random() * 100}%;background:${c[i % 5]};animation-delay:${Math.random() * .7}s`;
+      dlg.append(b); setTimeout(() => b.remove(), 3400);
+    }
+  }
+}
+
+$('form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (g.over || left(g) < 1) return;
+  const w = $('entry').value.trim().toLowerCase(), bad = t => { note(t); play('oops'); };
+  if (!w) return;
+  if (!/^[a-z]+$/.test(w)) return bad('Use letters only, with no spaces or hyphens.');
+  if (w.length < 3) return bad('Words need at least 3 letters.');
+  if (g.words.some(x => x.w === w)) return bad(`You already tested ${w.toUpperCase()}.`);
+  if (!DICT.has(w)) return bad(`${w.toUpperCase()} isn’t in the word list. It didn’t cost you a word.`);
+  const x = { w, fits: answer(p, w, g.words.length) };
+  g.t = TURN; warned = false;
+  dealt = g.words.length; g.words.push(x); $('entry').value = '';
+  note(flair(w) ? `+${flair(w)} points for unusual letters.` : '');
+  play(x.fits ? 'yes' : 'no'); if (g.words.length === LIE_WINDOW) setTimeout(play, 420, 'ready');
+  talk(x); heckle(); heckle('test', .85); save(); draw(); $('entry').focus();
+});
+$('entry').addEventListener('input', () => { play('key'); idle = 0; });
+$('quiet').addEventListener('click', () => { db.quiet = !db.quiet; play('tap'); heckle(db.quiet ? '' : 'idle'); save(); draw(); });
+$('modes').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { open(b.dataset.m); play('tap'); } });
+$('help').addEventListener('click', () => { play('tap'); showHelp(); });
+$('sound').addEventListener('click', () => { db.mute = !db.mute; save(); draw(); play('yes'); });
+$('suspects').addEventListener('click', e => {
+  const b = e.target.closest('[data-x]'); if (!b || g.over) return;
+  const i = +b.dataset.x, was = g.crossed.includes(i);
+  g.crossed = was ? g.crossed.filter(c => c !== i) : [...g.crossed, i];
+  if (!was && g.rule === i) g.rule = null;
+  play(was ? 'back' : 'cross'); heckle(was ? 'back' : 'cross', .6); save(); draw(); $('suspects').querySelector(`[data-x="${i}"]`).focus();
+});
+$('hint').addEventListener('click', () => {
+  play('tap');
+  const i = p.suspects.findIndex((s, k) => !g.crossed.includes(k) && !possible(s, g.words));
+  if (innerWidth < 821) scrollTo({ top: 0, behavior: 'smooth' });
+  if (i < 0) {
+    const n = p.suspects.filter(s => possible(s, g.words)).length;
+    return fox('calm', 'No charge for that.', n === 1 ? 'My answers already point to a single rule.' : 'Nothing else can be ruled out yet. Test a word that fits some of the remaining rules but not others.');
+  }
+  const s = p.suspects[i], c = clashes(s, g.words), up = k => g.words[k].w.toUpperCase(), late = c.find(k => k >= LIE_WINDOW);
+  const why = late !== undefined ? `It disagrees with ${up(late)}, and I only lie in my first six answers.`
+    : c.length > 1 ? `It disagrees with both ${up(c[0])} and ${up(c[1])}, and I only lie once.`
+    : 'It agrees with all six of my first answers, and one of those was a lie.';
+  g.hints++; g.crossed.push(i); if (g.rule === i) g.rule = null;
+  save(); draw(); fox('calm', 'Fine, cross one off.', `“${s.t}”: ${why}`);
+});
+$('answer').addEventListener('click', () => { play('tap'); if (g.over) showResult(); else { step = 1; showAnswer(); heckle('answer'); } });
+dlg.addEventListener('click', async e => {
+  if (e.target === dlg) return dlg.close();
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset, top = dlg.scrollTop;
+  if (d.d !== 'lock') play('tap');
+  if (d.r) { g.rule = +d.r; g.lie = null; g.crossed = g.crossed.filter(c => c !== g.rule); save(); draw(); showAnswer(); heckle('rule'); dlg.scrollTop = top; dlg.querySelector(`[data-r="${d.r}"]`).focus({ preventScroll: true }); }
+  if (d.l) { g.lie = +d.l; save(); showAnswer(); heckle('lie'); dlg.scrollTop = top; dlg.querySelector(`[data-l="${d.l}"]`).focus({ preventScroll: true }); }
+  if (d.d === 'next') { step = 2; showAnswer(); }
+  if (d.d === 'prev') { step = 1; showAnswer(); }
+  if (d.d === 'close') dlg.close();
+  if (d.d === 'again') { dlg.close(); open(g.mode === 'daily' ? 'normal' : g.mode, true); scrollTo(0, 0); $('entry').focus(); }
+  if (d.d === 'lock') {
+    if (g.rule === p.truth && g.lie === p.lieAt) finish(true);
+    else if (left(g) < WRONG_COST) finish(false);
+    else {
+      g.wrongs++; g.rule = g.lie = null; g.t = TURN; warned = false; heckle(); dlg.close(); play('no'); scrollTo(0, 0);
+      fox('smug', 'Not quite!', 'The rule, the lie or both are wrong. That cost you two words, but you can answer again.');
+    }
+    save(); draw();
+  }
+  if (d.d === 'share') {
+    const text = `Foxle ${g.mode === 'daily' ? g.seed : MODES[g.mode]}: ${g.won ? score(g) + ' points' : 'fooled'}\n${g.words.map((x, i) => i === p.lieAt ? '🦊' : x.fits ? '🟩' : '⬜').join('')}${'❌'.repeat(g.wrongs + (g.won ? 0 : 1))}${location.hostname.endsWith('.github.io') ? '\n' + location.origin + location.pathname : ''}`;
+    try { await navigator.clipboard.writeText(text); $('copied').textContent = 'Copied. It doesn’t give away the rule.'; }
+    catch { $('copied').textContent = text; }
+  }
+});
+
+function start() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.games) db = s; } catch {}
+  db.match ||= { you: 0, fox: 0 };
+  open(MODES[db.mode] ? db.mode : 'daily');
+  setInterval(tick, 200);
+  if (!db.seen) { db.seen = 2; save(); showHelp(); }
+}
+start();
+}
+</script>
+</body>
+</html>
